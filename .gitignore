@@ -1,0 +1,6 @@
+.DS_Store
+Libros/
+*.vcd
+*.vvp
+*.vpp
+work/
