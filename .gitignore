@@ -1,5 +1,8 @@
 .DS_Store
 Libros/
+Flip-Flop/
+LED Blinker/
+SW_LED/
 *.vcd
 *.vvp
 *.vpp
