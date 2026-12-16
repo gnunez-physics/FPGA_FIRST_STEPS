@@ -1,41 +1,41 @@
+-- Respecto a la version anterior:
+-- arregle los nombres para poder entender que hace las señales/variables
+
+-- Problemas de este código:
+-- Necesito un botón de reinicio de tal forma que el LED empiece a parpadear cuando el SW esté en 1
+-- ya que por ahora el process funciona siempre, prenda o no el SW
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 entity version1 is
-  port (
-    i_clock      : in  std_logic;
-    i_enable     : in  std_logic;
-    o_led_drive  : out std_logic
-    );
+	port (
+		CLK  : in  std_logic;
+		SW   : in  std_logic;
+		LED  : out std_logic);
 end version1;
 
 architecture rtl of version1 is
 
-	constant c_CNT_1HZ   : natural := 25000000;
+	constant limite : natural := 50000000;
 
-	signal r_CNT_1HZ   : natural range 0 to c_CNT_1HZ;
+	signal barrido  : natural range 0 to limite;
 
-	signal r_TOGGLE_1HZ   : std_logic := '0';
+	signal registro : std_logic := '0';
 
-	signal w_LED_SELECT : std_logic;
 begin
+	P_1_HZ : process (CLK) is
+	begin
+		if rising_edge(CLK) then
+			if barrido = limite - 1 then
+				registro <= not registro;
+				barrido  <= 0;
+			else
+				barrido <= barrido + 1;
+			end if; 
+		end if;
+	end process P_1_HZ;
 
-p_1_HZ : process (i_clock) is
-  begin
-    if rising_edge(i_clock) then
-      if r_CNT_1HZ = c_CNT_1HZ-1 then 
-        r_TOGGLE_1HZ <= not r_TOGGLE_1HZ;
-        r_CNT_1HZ    <= 0;
-      else
-        r_CNT_1HZ <= r_CNT_1HZ + 1;
-      end if;
-    end if;
-  end process p_1_HZ;
-
-	w_LED_SELECT <= r_TOGGLE_1HZ when (i_enable = '1')
-			else '0';
-
-o_led_drive <= w_LED_SELECT and i_enable;
- 
+	LED <= registro when (SW = '1') else '0';
 end rtl;
