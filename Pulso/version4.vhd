@@ -1,0 +1,42 @@
+-- Respecto a la version anterior:
+-- Ahora el reloj emieza el ciclo cuando el SW está en 1 y se apaga cuando el SW está en 0
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity version3 is
+	port (
+		CLK  : in  std_logic;
+		SW   : in  std_logic;
+		LED  : out std_logic);
+end version3;
+
+architecture rtl of version3 is
+
+	constant limite : natural := 50000000;
+
+	signal barrido  : natural range 0 to limite;
+
+	signal registro : std_logic := '1';
+
+begin
+	P_1_HZ : process (CLK) is
+	begin
+		if rising_edge(CLK) then
+			if SW = '1' then
+				if barrido = limite - 1 then
+					registro <= not registro;
+					barrido  <= 0;
+				else
+					barrido <= barrido + 1;
+				end if;
+			else
+				barrido  <= 0;   
+				registro <= '1'; 
+			end if; 
+		end if;
+	end process P_1_HZ;
+
+	LED <= registro when (SW = '1') else '0';
+end rtl;
