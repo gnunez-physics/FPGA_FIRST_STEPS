@@ -18,7 +18,7 @@ architecture rtl of version3 is
 
 	signal barrido  : natural range 0 to limite;
 
-	signal registro : std_logic := '0';
+	signal registro : std_logic := '1';
 
 begin
 	P_1_HZ : process (CLK) is
@@ -33,10 +33,13 @@ begin
 				end if;
 			else
 				barrido  <= 0;   -- Barrido va con el cero sin comillas porque en architecture ya defino barrido como natural
-				registro <= '0'; -- En cambio registro es un bit lógico, osea tiene valores como '1', '0' o 'Z'
+				registro <= '1'; -- En cambio registro es un bit lógico, osea tiene valores como '1', '0' o 'Z'
 			end if; 
 		end if;
 	end process P_1_HZ;
 
 	LED <= registro when (SW = '1') else '0';
 end rtl;
+
+-- Mientras SW no está en '1', barrido se mantiene en 0 y registro se fuerza a '1'
+-- (no conserva el último estado previo; al activar SW = '1' parte en '1').
