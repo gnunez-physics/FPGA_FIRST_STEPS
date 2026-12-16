@@ -1,25 +1,29 @@
 -- Respecto a la version anterior:
 -- Ahora el reloj emieza el ciclo cuando el SW está en 1 y se apaga cuando el SW está en 0
+-- Cambie limite a 25 millones para que el frecuencia sea un entero
 
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity version3 is
+entity version4 is
 	port (
-		CLK  : in  std_logic;
-		SW   : in  std_logic;
-		LED  : out std_logic);
-end version3;
+		CLK   : in  std_logic;
+		SW    : in  std_logic;
+		LED   : out std_logic;
+		VECT  : out std_logic_vector(6 downto 0);
+		DIGIT : out std_logic_vector(3 downto 0));
+end version4;
 
-architecture rtl of version3 is
+architecture rtl of version4 is
 
-	constant limite : natural := 50000000;
+	constant limite : natural := 25000000;
 
 	signal barrido  : natural range 0 to limite;
 
 	signal registro : std_logic := '1';
 
+	constant frecuencia : integer := (50000000) / (2 *limite);
 begin
 	P_1_HZ : process (CLK) is
 	begin
@@ -38,5 +42,23 @@ begin
 		end if;
 	end process P_1_HZ;
 
+	Value_1_HZ : process (frecuencia) is
+	begin
+		case frecuencia is
+			when 0 => VECT <= "1000000";
+			when 1 => VECT <= "1111001";
+			when 2 => VECT <= "0010001";
+			when 3 => VECT <= "0011000";
+			when 4 => VECT <= "0001101";
+			when 5 => VECT <= "0001010";
+			when 6 => VECT <= "0000010";
+			when 7 => VECT <= "1111000";
+			when 8 => VECT <= "0000000";
+			when 9 => VECT <= "0011000";
+			when others => VECT <= "1111111";
+		end case;
+	end process;
+
+	DIGIT <="1110";
 	LED <= registro when (SW = '1') else '0';
 end rtl;
