@@ -1,5 +1,5 @@
 library ieee;
-use ieee.std_1164.all;
+use ieee.std_logic_1164.all;
 
 entity all_leds is
   port (
