@@ -5,14 +5,14 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity version1 is
+entity version3 is
 	port (
 		CLK  : in  std_logic;
 		SW   : in  std_logic;
 		LED  : out std_logic);
-end version1;
+end version3;
 
-architecture rtl of version1 is
+architecture rtl of version3 is
 
 	constant limite : natural := 50000000;
 
