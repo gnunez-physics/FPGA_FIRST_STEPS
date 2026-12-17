@@ -11,6 +11,7 @@
 
 -- Link donde use la referencia: https://blog.uelectronics.com/tarjetas-desarrollo/fpga/controla-un-display-de-7-segmentos-con-la-cyclone-iv/
 
+-- Problemas que veo por ahora: si yo quiero 3 Hz debo poner un periodico 8333333,33333..... y por ahora en limite solo puedo poner naturales, debo ver eso luego
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -21,8 +22,7 @@ entity version4 is
 		CLK   : in  std_logic;
 		SW    : in  std_logic;
 		LED   : out std_logic;
-		VECT  : out std_logic_vector(6 downto 0);
-		DIGIT : out std_logic_vector(3 downto 0));
+		VECT  : out std_logic_vector(6 downto 0));
 end version4;
 
 architecture rtl of version4 is
@@ -54,7 +54,7 @@ begin
 
 	Value_1_HZ : process (frecuencia, SW) is
 	begin
-		if SW _ '1' then
+		if SW = '1' then
 			case frecuencia is
 				when 0 => VECT <= "1000000";
 				when 1 => VECT <= "1111001";
