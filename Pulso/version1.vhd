@@ -4,6 +4,8 @@
 -- Además, en la sección anterior ya asigno la dependencia de w_LED_SELECT, entonces es redundante
 -- El proceso de reloj en este código ocurre siempre, el switch es solo para empezar a ver el proceso en el led, pero el peroceso de reloj ocurre siempre
 
+-- Link de referencia del código: https://nandland.com/your-first-vhdl-program-an-led-blinker/
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
