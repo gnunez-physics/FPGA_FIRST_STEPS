@@ -1,6 +1,7 @@
 -- Lo que hace este código:
 -- Si tu aprietas el botón KEY0 aumenta la frecuencia en una unidad hasta llegar a 9, si aprieto el botón KEY1 baja la frecuencia en una unidad
 -- Hasta llegar al 1 y se devuelve al 9
+-- Además añadí when (SW0 = '1') else '0' para que LEDR1, LEDR2, LEDG0 y LEDG1 se prendan solo cuando SW0 esté prendido
 
 -- Lo que debería hacer en el otro código:
 -- Añadir que esto de aumentar o disminuir la frecuencia se active solo cuando pongo un switch en específico, por ejemplo prender el pulsador con 
@@ -127,9 +128,9 @@ begin
 	end process;
 
 	LEDR0 <= registro when (SW0 = '1') else '0';
-	LEDG0 <= not KEY_estado;
-	LEDG1 <= not KEY_estado1;
-	LEDR1 <= SW1;
-	LEDR2 <= SW2;
+	LEDG0 <= not KEY_estado when (SW0 = '1') else '0';
+	LEDG1 <= not KEY_estado1 when (SW0 = '1') else '0';
+	LEDR1 <= SW1 when (SW0 = '1') else '0';
+	LEDR2 <= SW2 when (SW0 = '1') else '0';
 
 end rtl;
