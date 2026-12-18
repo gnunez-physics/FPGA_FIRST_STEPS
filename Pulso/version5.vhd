@@ -61,7 +61,6 @@ begin
 				barrido  <= 0;
 				registro <= '1'; 
 			end if; 
-		end if;
 
 		-- para cambiar la frecuencia del boton
 
