@@ -5,14 +5,14 @@
 -- Observación de este código: 
 -- cuando yo aprieto el key en algun instante determinado a veces la luz que parpadea se apaga un instante para luego aumentar la frecuencia, no 
 -- sé si me explique bien, pero: parece ser que depende de en que momento en que el flip flop esté justo cambiando de estado o no para ver que 
--- la transición de frecuencia del LED sea "suabe" o tenga que "pensar" para actuar
+-- la transición de frecuencia del LED sea "suave" o tenga que "pensar" para actuar
 
 
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity version4 is
+entity version5 is
 	port (
 		CLK   : in  std_logic;
 		SW    : in  std_logic;
@@ -23,9 +23,9 @@ entity version4 is
 		VECT1  : out std_logic_vector(6 downto 0);
 		VECT2  : out std_logic_vector(6 downto 0);
 		VECT3  : out std_logic_vector(6 downto 0));
-end version4;
+end version5;
 
-architecture rtl of version4 is
+architecture rtl of version5 is
 
 	constant limite : natural := 25000000; -- constante como límite, con esto le digo a mi código: "debes contar hasta 25 millones de golpes 
 					       -- para cambiar el estado del reloj"
@@ -66,11 +66,15 @@ begin
 		-- para cambiar la frecuencia del boton
 
 		KEY_estado <= KEY;
-		if KEY_estado = '1' and KEY = '0' then 
-			if frecuencia < 9 then
-				frecuencia <= frecuencia + 1; 
+			if KEY_estado = '1' and KEY = '0' then 
+				if frecuencia < 9 then
+					frecuencia <= frecuencia + 1; 
+				else
+					frecuencia <= 1;
+				end if;
 			end if;
 		end if;
+		
 
 	end process P_1_HZ;
 
@@ -104,5 +108,4 @@ begin
 	LED <= registro when (SW = '1') else '0';
 	LEDG <= not KEY_estado;
 	
-
 end rtl;

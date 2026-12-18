@@ -1,10 +1,16 @@
--- 
+-- Lo que hace este código:
+-- Si tu aprietas el botón KEY0 aumenta la frecuencia en una unidad hasta llegar a 9, si aprieto el botón KEY1 baja la frecuencia en una unidad
+-- Hasta llegar al 1 y se devuelve al 9
+
+-- Lo que debería hacer en el otro código:
+-- Añadir que esto de aumentar o disminuir la frecuencia se active solo cuando pongo un switch en específico, por ejemplo prender el pulsador con 
+-- SW0 pero cuando prendo SW1 sea para umentar la frecuencia y SW2 para disminuir la frecuencia 
 
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity version4 is
+entity version6 is
 	port (
 		CLK    : in  std_logic;
 		SW     : in  std_logic;
@@ -17,9 +23,9 @@ entity version4 is
 		VECT1  : out std_logic_vector(6 downto 0);
 		VECT2  : out std_logic_vector(6 downto 0);
 		VECT3  : out std_logic_vector(6 downto 0));
-end version4;
+end version6;
 
-architecture rtl of version4 is
+architecture rtl of version6 is
 
 	constant limite : natural := 25000000; -- constante como límite, con esto le digo a mi código: "debes contar hasta 25 millones de golpes 
 					       -- para cambiar el estado del reloj"
@@ -38,6 +44,7 @@ architecture rtl of version4 is
 	signal KEY_estado : std_logic := '1'; -- para guardar el estado del key cuando se sume
 
 	signal KEY_estado1 : std_logic := '1'; -- para guardar el estado del key cuando se reste
+ 
 begin
 	
 	golpes <= (50000000) / (2 * frecuencia) when frecuencia > 0 else 25000000;
@@ -61,16 +68,21 @@ begin
 		-- para cambiar la frecuencia del boton
 
 		KEY_estado <= KEY0;
-		if KEY_estado = '1' and KEY0 = '0' then 
-			if frecuencia < 9 then
-				frecuencia <= frecuencia + 1; 
+			if KEY_estado = '1' and KEY0 = '0' then 
+				if frecuencia < 9 then
+					frecuencia <= frecuencia + 1; 
+				else
+					frecuencia <= 1;
+				end if;
 			end if;
-		end if;
 
 		KEY_estado1 <= KEY;
-		if KEY_estado1 = '1' and KEY1 = '0' then
-			if frecuencia > 0 then
-				frecuencia <= frecuencia - 1;
+			if KEY_estado1 = '1' and KEY1 = '0' then
+				if frecuencia > 1 then
+					frecuencia <= frecuencia - 1;
+				else 
+					frecuencia <= 9;
+				end if;
 			end if;
 		end if;
 
