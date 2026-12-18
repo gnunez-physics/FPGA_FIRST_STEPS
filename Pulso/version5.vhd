@@ -1,3 +1,13 @@
+-- Lo que añadí a este código respecto a las versiones anteriores:
+-- con este código, si yo aprieto el KEY aumenta el número en el display en una unidad, pero estaria bueno tener que activar un switch
+-- para activar que se vaya aumentando de 1 en 1 la frecuencia y otro switch para ir restando la frecuencia
+
+-- Observación de este código: 
+-- cuando yo aprieto el key en algun instante determinado a veces la luz que parpadea se apaga un instante para luego aumentar la frecuencia, no 
+-- sé si me explique bien, pero: parece ser que depende de en que momento en que el flip flop esté justo cambiando de estado o no para ver que 
+-- la transición de frecuencia del LED sea "suabe" o tenga que "pensar" para actuar
+
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -70,7 +80,7 @@ begin
 			case frecuencia is
 				when 0      => VECT0 <= "1000000";
 				when 1      => VECT0 <= "1111001";
-				when 2      => VECT0 <= "0100001";
+				when 2      => VECT0 <= "0100100";
 				when 3      => VECT0 <= "0110000";
 				when 4      => VECT0 <= "0011001";
 				when 5      => VECT0 <= "0010010";
