@@ -58,10 +58,10 @@ begin
 			case frecuencia is
 				when 0 => VECT <= "1000000";
 				when 1 => VECT <= "1111001";
-				when 2 => VECT <= "0010001";
-				when 3 => VECT <= "0011000";
-				when 4 => VECT <= "0001101";
-				when 5 => VECT <= "0001010";
+				when 2 => VECT <= "0100001";
+				when 3 => VECT <= "0110000";
+				when 4 => VECT <= "0011001";
+				when 5 => VECT <= "0010010";
 				when 6 => VECT <= "0000010";
 				when 7 => VECT <= "1111000";
 				when 8 => VECT <= "0000000";
@@ -69,7 +69,7 @@ begin
 				when others => VECT <= "1111111";
 			end case;
 		else
-			VECT <= "0000000";
+			VECT <= "1111111";
 		end if;
 	end process;
 
