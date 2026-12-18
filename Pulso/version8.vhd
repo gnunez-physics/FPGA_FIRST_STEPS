@@ -80,8 +80,8 @@ begin
 
 
 		if SW2 = '1' then
-			KEY_estado1 <= KEY1;
-				if KEY_estado1 = '1' and KEY1 = '0' then
+			KEY_estado1 <= KEY0;
+				if KEY_estado1 = '1' and KEY0 = '0' then
 					if frecuencia > 1 then
 						frecuencia <= frecuencia - 1;
 					else 
