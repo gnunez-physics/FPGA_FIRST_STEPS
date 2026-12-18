@@ -63,7 +63,6 @@ begin
 				barrido  <= 0;
 				registro <= '1'; 
 			end if; 
-		end if;
 
 		-- para cambiar la frecuencia del boton
 
@@ -76,7 +75,7 @@ begin
 				end if;
 			end if;
 
-		KEY_estado1 <= KEY;
+		KEY_estado1 <= KEY1;
 			if KEY_estado1 = '1' and KEY1 = '0' then
 				if frecuencia > 1 then
 					frecuencia <= frecuencia - 1;
