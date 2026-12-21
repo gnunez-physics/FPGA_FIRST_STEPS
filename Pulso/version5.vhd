@@ -7,6 +7,7 @@
 -- sé si me explique bien, pero: parece ser que depende de en que momento en que el flip flop esté justo cambiando de estado o no para ver que 
 -- la transición de frecuencia del LED sea "suave" o tenga que "pensar" para actuar
 
+-- Referencia de donde saque la idea: https://nandland.com/project-3-the-flip-flop-aka-register/
 
 library ieee;
 use ieee.std_logic_1164.all;

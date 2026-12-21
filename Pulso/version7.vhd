@@ -5,7 +5,7 @@
 
 -- Lo que debería hacer en el otro código:
 -- Añadir que esto de aumentar o disminuir la frecuencia se active solo cuando pongo un switch en específico, por ejemplo prender el pulsador con 
--- SW0 pero cuando prendo SW1 sea para umentar la frecuencia y SW2 para disminuir la frecuencia 
+-- SW0 pero cuando prendo SW1 sea para aumentar la frecuencia y SW2 para disminuir la frecuencia 
 
 library ieee;
 use ieee.std_logic_1164.all;
