@@ -119,7 +119,7 @@ begin
 						frecuencia <= 9999;
 					end if;
 				end if;
-			end if;
+			
 		end if;
 
 		if SW3 = '1' and SW4 = '0' then
@@ -143,7 +143,7 @@ begin
                                                 frecuencia <= 9999;
                                         end if;
                                 end if;
-                        end if;
+                        
                 end if;
 		
 
@@ -192,7 +192,7 @@ begin
                                                 frecuencia <= 9999;
                                         end if;
                                 end if;
-                        end if;
+                        
                 end if;
 
 
