@@ -10,10 +10,15 @@
 
 
 -- Referencia sobre la división de números para obtener los dígitos: https://github.com/Brandonhc2002/UAR/blob/master/UART_test.srcs/sources_1/new/four_digit_7_segment.v
+-- El código anterior me dió la idea para poder obtener los digitos, poder desarmar en número de la frecuencia en dígitos para poder tirarlas al display
+
 -- Referencia sobre las funciones: https://nandland.com/function-3/#google_vignette
 
 -- Problemas que debería solucionar para las futuras versiones: cuando mantengo prendido el SW1 y el SW2 y aprieto KEY 0 aun no se si me sube o baja, debo hacer un tipo XOR que solo funcione
 -- unicamente cuando uno de los dos esté en activo, y la frecuencia se quede ahí pegada
+
+
+-- Este video también contiene una manipulación de dos display para mostra números con decenas, pero no lo usé, quizá sea útil: https://www.youtube.com/watch?v=vntwNDviN3o
 
 
 library ieee;
