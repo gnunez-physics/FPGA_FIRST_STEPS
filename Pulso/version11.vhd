@@ -1,3 +1,7 @@
+-- Lo que hace este código:
+-- Problema de que se pueda modificar el porcentaje que la señal está prendida
+
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -45,9 +49,9 @@ end version11;
 
 architecture rtl of version11 is
 
-	constant limite : natural := 25000000;  
+	constant num_ciclos : natural := 25000000;  
 
-	signal barrido  : natural range 0 to limite; 
+	signal barrido  : natural range 0 to num_ciclos; 
 
 	signal registro : std_logic := '1';  
 
@@ -92,9 +96,14 @@ architecture rtl of version11 is
 	
 begin
 
-	golpes <= (50000000) / (100 * ecuacion * frecuencia) when frecuencia > 1 else 25000000;
+	-- golpes <= (50000000) / (100 * ecuacion * frecuencia) when frecuencia > 0 else 25000000;
 	
-	ecuacion <= porcentaje;
+	golpes <= (50000000) / num_ciclos when num_ciclos > 0 else 25000000;
+	
+	num_ciclos <= 100 * porcentaje * frecuencia;
+
+
+
 	
 	unidad <= frecuencia mod 10;
 
@@ -225,7 +234,7 @@ begin
 			if SW1 = '1' then
 				KEY_estado_porcentaje <= KEY0;
 				if KEY_estado_porcentaje = '1' and KEY0 = '0' then
-					if ecuacion < 99 then
+					if porcentaje < 99 then
 						porcentaje <= porcentaje + 1;
 					else
 						porcentaje <= 1;
@@ -235,7 +244,7 @@ begin
 			elsif SW2 = '1' then
 				KEY_estado_porcentaje1 <= KEY0;
 				if KEY_estado_porcentaje1 = '1' and KEY0 = '0' then
-					if ecuacion > 1 then
+					if porcentaje > 1 then
 						porcentaje <= porcentaje - 1;
 					else 
 						porcentaje <= 99;
@@ -245,11 +254,11 @@ begin
 			elsif SW3 = '1' then
 				KEY_estado_porcentaje2 <= KEY1;
 				if KEY_estado_porcentaje2 = '1' and KEY1 = '0' then
-					if ecuacion > 90 then
+					if porcentaje > 90 then
 						porcentaje <= porcentaje;
-					elsif ecuacion < 90 then
+					elsif porcentaje < 90 then
 						porcentaje <= porcentaje + 10;
-					elsif ecuacion = 90 then
+					elsif porcentaje = 90 then
 						porcentaje <= 1;
 					end if;
 				end if;
@@ -257,11 +266,11 @@ begin
 			elsif SW4 = '1' then
 				KEY_estado_porcentaje3 <= KEY1;
 				if KEY_estado_porcentaje3 = '1' and KEY1 = '0' then
-					if ecuacion < 10 then
+					if porcentaje < 10 then
 						porcentaje <= porcentaje;
-					elsif ecuacion > 10 then
+					elsif porcentaje > 10 then
 						porcentaje <= porcentaje - 10;
-					elsif ecuacion = 10 then
+					elsif porcentaje = 10 then
 						porcentaje <= 99;
 					end if;
 				end if;	
