@@ -48,11 +48,12 @@ architecture rtl of version11 is
 	
 	signal decena_porcentaje : natural range 0 to 9;
 	
+	signal numero : integer;
 begin
 
 	cantidad_golpes <= (50000000 * numero) / frecuencia;
 	
-	numero <= porcentaje / 100
+	numero <= porcentaje / 100;
 
 	unidad_frecuencia <= frecuencia mod 10;
 
@@ -205,9 +206,9 @@ begin
 				if KEY_estado_porcentaje(2) = '1' and KEY(1) = '0' then
 					if porcentaje > 90 then
 						porcentaje <= porcentaje;
-					elsif ecuacion < 90 then
+					elsif porcentaje < 90 then
 						porcentaje <= porcentaje + 10;
-					elsif ecuacion = 90 then
+					elsif porcentaje = 90 then
 						porcentaje <= 1;
 					end if;
 				end if;
@@ -217,9 +218,9 @@ begin
 				if KEY_estado_porcentaje(3) = '1' and KEY(1) = '0' then
 					if porcentaje < 10 then
 						porcentaje <= porcentaje;
-					elsif ecuacion > 10 then
+					elsif porcentaje > 10 then
 						porcentaje <= porcentaje - 10;
-					elsif ecuacion = 10 then
+					elsif porcentaje = 10 then
 						porcentaje <= 99;
 					end if;
 				end if;	
@@ -330,9 +331,9 @@ begin
 		end if;
 	end process;
 
-	LEDG 		 <= not KEY_estado(7 downto 0) when (SW(0) = '1') else '0';
+	LEDG 		 <= not KEY_estado(7 downto 0) when (SW(0) = '1') else (others => '0');
 	LEDR(0) 	 <= registro when (SW(0) = '1') else '0';	
-	LEDR(8 downto 1) <= SW(8 downto 1) when (SW(0) = '1') else '0';
-	LEDR(9) 	 <= SW(9) when (SW0 = '1' and SW9 = '1') else '0';
+	LEDR(8 downto 1) <= SW(8 downto 1) when (SW(0) = '1') else (others => '0');
+	LEDR(9) 	 <= SW(9) when (SW(0) = '1' and SW(9) = '1') else '0';
 
 end rtl;
