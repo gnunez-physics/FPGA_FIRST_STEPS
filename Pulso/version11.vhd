@@ -17,7 +17,7 @@ end version11;
 
 architecture rtl of version11 is
 
-	signal barrido  : natural range 0 to limite; -- se asigna una variable que puede tomar el valor de cero a límite
+	signal barrido  : natural range 0 to 25000000; -- se asigna una variable que puede tomar el valor de cero a límite
 
 	signal registro : std_logic := '1';  -- se asigna una variable llamada registro, esta sirve para "guardar" el estado actual, en ese momento, para algo que se 
 					     -- use en el cuerpo del código
@@ -25,11 +25,11 @@ architecture rtl of version11 is
 	signal cantidad_golpes : natural;
 
 	signal KEY_estado : std_logic_vector(8 downto 0) := (others => '1'); -- Para transformar los KEY_estado en vector para ahorrar líneas, others '1' asigna 1 a cada vector
-									     -- Ojo, el vector completo, no cada vector, a cada vector se le asigna el vector 1
+									     -- Ojo, el vector completo, no cada vector, a cada vector se le asigna el bit 1
 									     -- Se pone others porque se le asigna ese valor a todos los otros índices que aún no tienen 
 									     -- un valor asignado, como en este caso no asigné a ninguno, ninguno tiene el valor asignado
 									     -- Es notación de VHDL
-
+	
 	signal KEY_estado_porcentaje : std_logic_vector(3 downto 0) := (others => '1'); 
 	
 	signal unidad_frecuencia : natural range 0 to 9; 
@@ -50,8 +50,10 @@ architecture rtl of version11 is
 	
 begin
 
-	cantidad_golpes <= (500000 * porcentaje) / frecuencia;
+	cantidad_golpes <= (50000000 * numero) / frecuencia;
 	
+	numero <= porcentaje / 100
+
 	unidad_frecuencia <= frecuencia mod 10;
 
 	decena_frecuencia <= (frecuencia / 10)  mod 10;
@@ -92,7 +94,7 @@ begin
 	
 		if SW(2) = '1' and SW(9) = '0' then
 			KEY_estado(1) <= KEY(0);
-			if KEY_estado()1 = '1' and KEY(0) = '0' then
+			if KEY_estado(1) = '1' and KEY(0) = '0' then
 				if frecuencia > 1 then
 					frecuencia <= frecuencia - 1;
 				else 
@@ -128,7 +130,7 @@ begin
       		end if;
 
 		if SW(5) = '1' and SW(9) = '0' then
-			KEY_estado(4) <= KEY2;
+			KEY_estado(4) <= KEY(2);
 			if KEY_estado(4) = '1' and KEY(2) = '0' then
 				if frecuencia < 9900 then
 					frecuencia <= frecuencia + 100;
@@ -181,7 +183,7 @@ begin
 			if SW(1) = '1' then
 				KEY_estado_porcentaje(0) <= KEY(0);
 				if KEY_estado_porcentaje(0) = '1' and KEY(0) = '0' then
-					if ecuacion < 99 then
+					if porcentaje < 99 then
 						porcentaje <= porcentaje + 1;
 					else
 						porcentaje <= 1;
@@ -191,7 +193,7 @@ begin
 			elsif SW(2) = '1' then
 				KEY_estado_porcentaje(1) <= KEY(0);
 				if KEY_estado_porcentaje(1) = '1' and KEY(0) = '0' then
-					if ecuacion > 1 then
+					if porcentaje > 1 then
 						porcentaje <= porcentaje - 1;
 					else 
 						porcentaje <= 99;
@@ -201,7 +203,7 @@ begin
 			elsif SW(3) = '1' then
 				KEY_estado_porcentaje(2) <= KEY(1);
 				if KEY_estado_porcentaje(2) = '1' and KEY(1) = '0' then
-					if ecuacion > 90 then
+					if porcentaje > 90 then
 						porcentaje <= porcentaje;
 					elsif ecuacion < 90 then
 						porcentaje <= porcentaje + 10;
@@ -213,7 +215,7 @@ begin
 			elsif SW(4) = '1' then
 				KEY_estado_porcentaje(3) <= KEY(1);
 				if KEY_estado_porcentaje(3) = '1' and KEY(1) = '0' then
-					if ecuacion < 10 then
+					if porcentaje < 10 then
 						porcentaje <= porcentaje;
 					elsif ecuacion > 10 then
 						porcentaje <= porcentaje - 10;
@@ -227,7 +229,7 @@ begin
 		
 	end process P_1_HZ;
 
-	Value_1_HZ : process (frecuencia, SW0, unidad_frecuencia, decena_frecuencia, centena_frecuencia, mil_frecuencia, unidad_porcentaje, decena_porcentaje, SW9) is   
+	Value_1_HZ : process (frecuencia, SW(0), unidad_frecuencia, decena_frecuencia, centena_frecuencia, mil_frecuencia, unidad_porcentaje, decena_porcentaje, SW(9)) is   
 	begin
 		if SW(0) = '1' and SW(9) = '0' then
 		
@@ -328,9 +330,9 @@ begin
 		end if;
 	end process;
 
-	LEDG <= not KEY_estado(7 downto 0) when (SW(0) = '1') else '0';
-	LEDR(0) <= registro when (SW0 = '1') else '0';	
-	LEDR <= SW(8 downto 1) when (SW(0) = '1') else '0';
-	LEDR(9) <= SW(9) when (SW0 = '1' and SW9 = '1') else '0';
+	LEDG 		 <= not KEY_estado(7 downto 0) when (SW(0) = '1') else '0';
+	LEDR(0) 	 <= registro when (SW(0) = '1') else '0';	
+	LEDR(8 downto 1) <= SW(8 downto 1) when (SW(0) = '1') else '0';
+	LEDR(9) 	 <= SW(9) when (SW0 = '1' and SW9 = '1') else '0';
 
 end rtl;
