@@ -1,7 +1,3 @@
--- Lo que hace este código:
--- Problema de que se pueda modificar el porcentaje que la señal está prendida
-
-
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -9,38 +5,10 @@ use ieee.numeric_std.all;
 entity version11 is
 	port (
 		CLK    : in  std_logic;
-		SW0    : in  std_logic;
-		SW1    : in  std_logic;
-		SW2    : in  std_logic;
-		SW3    : in  std_logic; -- Estos comentarios son simplemente para recordar que en esta versión añadi estas entradas/salidas, luego lo borraré en la versión final
-		SW4    : in  std_logic; --
-		SW5    : in  std_logic; --
-		SW6    : in  std_logic; --
-		SW7    : in  std_logic; --
-		SW8    : in  std_logic; --
-		SW9    : in  std_logic;
-		KEY0   : in  std_logic;
-		KEY1   : in  std_logic; --
-		KEY2   : in  std_logic; --
-		KEY3   : in  std_logic; --
-		LEDG0  : out std_logic;
-		LEDG1  : out std_logic;
-		LEDG2  : out std_logic;
-		LEDG3  : out std_logic;
-		LEDG4  : out std_logic;
-		LEDG5  : out std_logic;
-		LEDG6  : out std_logic;
-		LEDG7  : out std_logic;
-		LEDR0  : out std_logic;
-		LEDR1  : out std_logic;
-		LEDR2  : out std_logic;
-		LEDR3  : out std_logic; --
-		LEDR4  : out std_logic; --
-		LEDR5  : out std_logic; --		
-		LEDR6  : out std_logic; --		
-		LEDR7  : out std_logic; --	                            	
-		LEDR8  : out std_logic; --		
-		LEDR9  : out std_logic; --
+		SW     : in  std_logic_vector(9 downto 0);
+		KEY    : in  std_logic_vector(9 downto 0);
+		LEDG   : out std_logic_vector(7 downto 0);	
+		LEDR   : out std_logic_vector(9 downto 0);
 		VECT0  : out std_logic_vector(6 downto 0);
 		VECT1  : out std_logic_vector(6 downto 0);
 		VECT2  : out std_logic_vector(6 downto 0);
@@ -49,40 +17,28 @@ end version11;
 
 architecture rtl of version11 is
 
-	constant num_ciclos : natural := 25000000;  
+	signal barrido  : natural range 0 to limite; -- se asigna una variable que puede tomar el valor de cero a límite
 
-	signal barrido  : natural range 0 to num_ciclos; 
+	signal registro : std_logic := '1';  -- se asigna una variable llamada registro, esta sirve para "guardar" el estado actual, en ese momento, para algo que se 
+					     -- use en el cuerpo del código
 
-	signal registro : std_logic := '1';  
+	signal cantidad_golpes : natural;
 
-	-- signal frecuencia : natural range 0 to 9999 := 1; -- aumenté el límite de la frecuencia de 100 a 9999  
+	signal KEY_estado : std_logic_vector(8 downto 0) := (others => '1'); -- Para transformar los KEY_estado en vector para ahorrar líneas, others '1' asigna 1 a cada vector
+									     -- Ojo, el vector completo, no cada vector, a cada vector se le asigna el vector 1
+									     -- Se pone others porque se le asigna ese valor a todos los otros índices que aún no tienen 
+									     -- un valor asignado, como en este caso no asigné a ninguno, ninguno tiene el valor asignado
+									     -- Es notación de VHDL
+
+	signal KEY_estado_porcentaje : std_logic_vector(3 downto 0) := (others => '1'); 
 	
-	-- signal ecuacion : integer := (50000000) / (2 * frecuencia);  
-	
-	signal golpes : natural := 25000000;
+	signal unidad_frecuencia : natural range 0 to 9; 
 
-	signal KEY_estado : std_logic := '1'; 
-	signal KEY_estado1 : std_logic := '1'; 
-	signal KEY_estado2 : std_logic := '1'; 
-	signal KEY_estado3 : std_logic := '1'; 
-	signal KEY_estado4 : std_logic := '1'; 
-	signal KEY_estado5 : std_logic := '1'; 
-	signal KEY_estado6 : std_logic := '1'; 
-	signal KEY_estado7 : std_logic := '1'; 
-	signal KEY_estado8 : std_logic := '1'; 
-	
-	signal KEY_estado_porcentaje  : std_logic := '1';
-	signal KEY_estado_porcentaje1 : std_logic := '1';
-	signal KEY_estado_porcentaje2 : std_logic := '1';
-	signal KEY_estado_porcentaje3 : std_logic := '1';
-	
-	signal unidad : natural range 0 to 9; 
+	signal decena_frecuencia : natural range 0 to 9;
 
-	signal decena : natural range 0 to 9;
+	signal centena_frecuencia : natural range 0 to 9;
 
-	signal centena : natural range 0 to 9;
-
-	signal mil : natural range 0 to 9;
+	signal mil_frecuencia : natural range 0 to 9;
 	
 	signal frecuencia : natural range 0 to 9999 := 1;
 	
@@ -92,26 +48,17 @@ architecture rtl of version11 is
 	
 	signal decena_porcentaje : natural range 0 to 9;
 	
-	signal ecuacion : natural range 1 to 99; 
-	
 begin
 
-	-- golpes <= (50000000) / (100 * ecuacion * frecuencia) when frecuencia > 0 else 25000000;
+	cantidad_golpes <= (500000 * porcentaje) / frecuencia;
 	
-	golpes <= (50000000) / num_ciclos when num_ciclos > 0 else 25000000;
-	
-	num_ciclos <= 100 * porcentaje * frecuencia;
+	unidad_frecuencia <= frecuencia mod 10;
 
+	decena_frecuencia <= (frecuencia / 10)  mod 10;
 
+	centena_frecuencia <= (frecuencia / 100) mod 10;
 
-	
-	unidad <= frecuencia mod 10;
-
-	decena <= (frecuencia / 10)  mod 10;
-
-	centena <= (frecuencia / 100) mod 10;
-
-	mil <= (frecuencia / 1000) mod 10;
+	mil_frecuencia <= (frecuencia / 1000) mod 10;
 	
 	unidad_porcentaje <= porcentaje mod 10;
 	
@@ -120,8 +67,8 @@ begin
 	P_1_HZ : process (CLK, frecuencia, porcentaje) is
 	begin
 		if rising_edge(CLK) then
-			if SW0 = '1' then 
-				if barrido = golpes - 1 then
+			if SW(0) = '1' then 
+				if barrido = cantidad_golpes - 1 then
 					registro <= not registro;
 					barrido  <= 0;
 				else
@@ -132,9 +79,9 @@ begin
 				registro <= '1'; 
 			end if; 
 
-		if SW1 = '1' and SW9 = '0' then
-			KEY_estado <= KEY0;
-			if KEY_estado = '1' and KEY0 = '0' then 
+		if SW(1) = '1' and SW(9) = '0' then
+			KEY_estado(0) <= KEY(0);
+			if KEY_estado(0) = '1' and KEY(0) = '0' then 
 				if frecuencia < 9999 then       
 					frecuencia <= frecuencia + 1; 
 				else
@@ -143,9 +90,9 @@ begin
 			end if;
 		end if;		
 	
-		if SW2 = '1' and SW9 = '0' then
-			KEY_estado1 <= KEY0;
-			if KEY_estado1 = '1' and KEY0 = '0' then
+		if SW(2) = '1' and SW(9) = '0' then
+			KEY_estado(1) <= KEY(0);
+			if KEY_estado()1 = '1' and KEY(0) = '0' then
 				if frecuencia > 1 then
 					frecuencia <= frecuencia - 1;
 				else 
@@ -154,9 +101,9 @@ begin
 			end if;
 		end if;
 
-		if SW3 = '1' and SW9 = '0' then
-			KEY_estado2 <= KEY1;
-			if KEY_estado2 = '1' and KEY1 = '0' then
+		if SW(3) = '1' and SW(9) = '0' then
+			KEY_estado(2) <= KEY(1);
+			if KEY_estado(2) = '1' and KEY(1) = '0' then
 				if frecuencia < 9990 then
 					frecuencia <= frecuencia + 10;
 				elsif frecuencia > 9990 then
@@ -165,11 +112,11 @@ begin
 					frecuencia <= 1;
 				end if;
 			end if;
-      end if;
+      		end if;
 
-		if SW4 = '1' and SW9 = '0' then
-			KEY_estado3 <= KEY1;
-			if KEY_estado3 = '1' and KEY1 = '0' then
+		if SW(4) = '1' and SW(9) = '0' then
+			KEY_estado(3) <= KEY(1);
+			if KEY_estado(3) = '1' and KEY(1) = '0' then
 				if frecuencia > 10 then
 					frecuencia <= frecuencia - 10;
 				elsif frecuencia < 10 then
@@ -178,11 +125,11 @@ begin
 					frecuencia <= 9999;
 				end if;
 			end if;
-      end if;
+      		end if;
 
-		if SW5 = '1' and SW9 = '0' then
-			KEY_estado4 <= KEY2;
-			if KEY_estado4 = '1' and KEY2 = '0' then
+		if SW(5) = '1' and SW(9) = '0' then
+			KEY_estado(4) <= KEY2;
+			if KEY_estado(4) = '1' and KEY(2) = '0' then
 				if frecuencia < 9900 then
 					frecuencia <= frecuencia + 100;
 				elsif frecuencia > 9900 then
@@ -193,9 +140,9 @@ begin
 			end if;
 		end if;
 
-      if SW6 = '1' and SW9 = '0' then
-			KEY_estado5 <= KEY2;
-			if KEY_estado5 = '1' and KEY2 = '0' then
+      		if SW(6) = '1' and SW(9) = '0' then
+			KEY_estado(5) <= KEY(2);
+			if KEY_estado(5) = '1' and KEY(2) = '0' then
 				if frecuencia > 100 then
 					frecuencia <= frecuencia - 100;
 				elsif frecuencia < 100 then  
@@ -204,22 +151,22 @@ begin
 					frecuencia <= 9999;
 				end if;
 			end if;
-      end if;
+      		end if;
 
-		if SW7 = '1' and SW9 = '0' then
-			KEY_estado6 <= KEY3;
-			if KEY_estado6 = '1' and KEY3 = '0' then
+		if SW(7) = '1' and SW(9) = '0' then
+			KEY_estado(6) <= KEY(3);
+			if KEY_estado(6) = '1' and KEY(3) = '0' then
 				if frecuencia < 9999 then
 						frecuencia <= frecuencia + 1000;
 				else
 					frecuencia <= 1;
 				end if;
 			end if;
-      end if;
+      		end if;
 
-		if SW8 = '1' and SW9 = '0' then
-			KEY_estado7 <= KEY3;
-			if KEY_estado7 = '1' and KEY3 = '0' then
+		if SW(8) = '1' and SW(9) = '0' then
+			KEY_estado(7) <= KEY(3);
+			if KEY_estado(7) = '1' and KEY(3) = '0' then
 				if frecuencia > 1000 then
 					frecuencia <= frecuencia - 1000;
 				elsif frecuencia < 1000 then  
@@ -228,49 +175,49 @@ begin
 					frecuencia <= 9999;
 				end if;
 			end if;
-      end if;
+      		end if;
 		 
-		if SW9 = '1' and SW0 = '1' then
-			if SW1 = '1' then
-				KEY_estado_porcentaje <= KEY0;
-				if KEY_estado_porcentaje = '1' and KEY0 = '0' then
-					if porcentaje < 99 then
+		if SW(9) = '1' and SW(0) = '1' then
+			if SW(1) = '1' then
+				KEY_estado_porcentaje(0) <= KEY(0);
+				if KEY_estado_porcentaje(0) = '1' and KEY(0) = '0' then
+					if ecuacion < 99 then
 						porcentaje <= porcentaje + 1;
 					else
 						porcentaje <= 1;
 					end if;
 				end if;
 			
-			elsif SW2 = '1' then
-				KEY_estado_porcentaje1 <= KEY0;
-				if KEY_estado_porcentaje1 = '1' and KEY0 = '0' then
-					if porcentaje > 1 then
+			elsif SW(2) = '1' then
+				KEY_estado_porcentaje(1) <= KEY(0);
+				if KEY_estado_porcentaje(1) = '1' and KEY(0) = '0' then
+					if ecuacion > 1 then
 						porcentaje <= porcentaje - 1;
 					else 
 						porcentaje <= 99;
 					end if;
 				end if;
 			
-			elsif SW3 = '1' then
-				KEY_estado_porcentaje2 <= KEY1;
-				if KEY_estado_porcentaje2 = '1' and KEY1 = '0' then
-					if porcentaje > 90 then
+			elsif SW(3) = '1' then
+				KEY_estado_porcentaje(2) <= KEY(1);
+				if KEY_estado_porcentaje(2) = '1' and KEY(1) = '0' then
+					if ecuacion > 90 then
 						porcentaje <= porcentaje;
-					elsif porcentaje < 90 then
+					elsif ecuacion < 90 then
 						porcentaje <= porcentaje + 10;
-					elsif porcentaje = 90 then
+					elsif ecuacion = 90 then
 						porcentaje <= 1;
 					end if;
 				end if;
 					
-			elsif SW4 = '1' then
-				KEY_estado_porcentaje3 <= KEY1;
-				if KEY_estado_porcentaje3 = '1' and KEY1 = '0' then
-					if porcentaje < 10 then
+			elsif SW(4) = '1' then
+				KEY_estado_porcentaje(3) <= KEY(1);
+				if KEY_estado_porcentaje(3) = '1' and KEY(1) = '0' then
+					if ecuacion < 10 then
 						porcentaje <= porcentaje;
-					elsif porcentaje > 10 then
+					elsif ecuacion > 10 then
 						porcentaje <= porcentaje - 10;
-					elsif porcentaje = 10 then
+					elsif ecuacion = 10 then
 						porcentaje <= 99;
 					end if;
 				end if;	
@@ -280,11 +227,11 @@ begin
 		
 	end process P_1_HZ;
 
-	Value_1_HZ : process (frecuencia, SW0, unidad, decena, centena, mil, unidad_porcentaje, decena_porcentaje, SW9) is -- agregué a la lista de sensibilidad lo de decena....mil  
+	Value_1_HZ : process (frecuencia, SW0, unidad_frecuencia, decena_frecuencia, centena_frecuencia, mil_frecuencia, unidad_porcentaje, decena_porcentaje, SW9) is   
 	begin
-		if SW0 = '1' and SW9 = '0' then
+		if SW(0) = '1' and SW(9) = '0' then
 		
-			case unidad  is
+			case unidad_frecuencia  is
 				when 0      => VECT0 <= "1000000";
 				when 1      => VECT0 <= "1111001";
 				when 2      => VECT0 <= "0100100";
@@ -296,9 +243,9 @@ begin
 				when 8      => VECT0 <= "0000000";
 				when 9      => VECT0 <= "0011000";
 				when others => VECT0 <= "1111111";
-         end case;
+         		end case;
 
-			case decena is
+			case decena_frecuencia is
 				when 0      => VECT1 <= "1000000";
 				when 1      => VECT1 <= "1111001";
 				when 2      => VECT1 <= "0100100";
@@ -310,9 +257,9 @@ begin
 				when 8      => VECT1 <= "0000000";
 				when 9      => VECT1 <= "0011000";
 				when others => VECT1 <= "1111111";
-         end case;
+        		 end case;
 
-			case centena is
+			case centena_frecuencia is
 				when 0      => VECT2 <= "1000000";
 				when 1      => VECT2 <= "1111001";
 				when 2      => VECT2 <= "0100100";
@@ -324,9 +271,9 @@ begin
 				when 8      => VECT2 <= "0000000";
 				when 9      => VECT2 <= "0011000";
 				when others => VECT2 <= "1111111";
-         end case;	
+        	 	end case;	
 	
-			case mil  is     
+			case mil_frecuencia is     
 				when 0      => VECT3 <= "1000000";
 				when 1      => VECT3 <= "1111001";
 				when 2      => VECT3 <= "0100100";
@@ -341,34 +288,34 @@ begin
 			end case;
 
 		
-		elsif SW9 = '1' and SW0 = '1' then
+		elsif SW(9) = '1' and SW(0) = '1' then
 			case unidad_porcentaje is
-			   when 0	   => VECT0 <= "1000000";
+				when 0	    => VECT0 <= "1000000";
 				when 1      => VECT0 <= "1111001";
-            when 2      => VECT0 <= "0100100";
-            when 3      => VECT0 <= "0110000";
-            when 4      => VECT0 <= "0011001";
-            when 5      => VECT0 <= "0010010";
-            when 6      => VECT0 <= "0000010";
-            when 7      => VECT0 <= "1111000";
-            when 8      => VECT0 <= "0000000";
-            when 9      => VECT0 <= "0011000";
+            			when 2      => VECT0 <= "0100100";
+            			when 3      => VECT0 <= "0110000";
+            			when 4      => VECT0 <= "0011001";
+            			when 5      => VECT0 <= "0010010";
+            			when 6      => VECT0 <= "0000010";
+            			when 7      => VECT0 <= "1111000";
+            			when 8      => VECT0 <= "0000000";
+            			when 9      => VECT0 <= "0011000";
 				when others => VECT0 <= "1111111";
-         end case;
+         		end case;
 
 			case decena_porcentaje is
 				when 0      => VECT1 <= "1000000";
-            when 1      => VECT1 <= "1111001";
-            when 2      => VECT1 <= "0100100";
-            when 3      => VECT1 <= "0110000";
-            when 4      => VECT1 <= "0011001";
-            when 5      => VECT1 <= "0010010";
-            when 6      => VECT1 <= "0000010";
-            when 7      => VECT1 <= "1111000";
-            when 8      => VECT1 <= "0000000";
-            when 9      => VECT1 <= "0011000";
-            when others => VECT1 <= "1111111";
-         end case;	
+            			when 1      => VECT1 <= "1111001";
+            			when 2      => VECT1 <= "0100100";
+            			when 3      => VECT1 <= "0110000";
+            			when 4      => VECT1 <= "0011001";
+            			when 5      => VECT1 <= "0010010";
+            			when 6      => VECT1 <= "0000010";
+            			when 7      => VECT1 <= "1111000";
+            			when 8      => VECT1 <= "0000000";
+            			when 9      => VECT1 <= "0011000";
+           			when others => VECT1 <= "1111111";
+         		end case;	
 			
 				VECT2 <= "1111111";	
 				VECT3 <= "1111111";			
@@ -381,23 +328,9 @@ begin
 		end if;
 	end process;
 
-	LEDR0 <= registro when (SW0 = '1') else '0';
-	LEDG0 <= not KEY_estado  when (SW0 = '1') else '0';
-	LEDG1 <= not KEY_estado1 when (SW0 = '1') else '0';
-	LEDG2 <= not KEY_estado2 when (SW0 = '1') else '0';
-	LEDG3 <= not KEY_estado3 when (SW0 = '1') else '0';
-	LEDG4 <= not KEY_estado4 when (SW0 = '1') else '0';
-	LEDG5 <= not KEY_estado5 when (SW0 = '1') else '0';
-	LEDG6 <= not KEY_estado6 when (SW0 = '1') else '0';
-	LEDG7 <= not KEY_estado7 when (SW0 = '1') else '0';
-	LEDR1 <= SW1 when (SW0 = '1') else '0';
-	LEDR2 <= SW2 when (SW0 = '1') else '0';
-	LEDR3 <= SW3 when (SW0 = '1') else '0';
-	LEDR4 <= SW4 when (SW0 = '1') else '0';
-	LEDR5 <= SW5 when (SW0 = '1') else '0';
-	LEDR6 <= SW6 when (SW0 = '1') else '0';
-	LEDR7 <= SW7 when (SW0 = '1') else '0';
-	LEDR8 <= SW8 when (SW0 = '1') else '0';
-	LEDR9 <= SW9 when (SW0 = '1' and SW9 = '1') else '0';
+	LEDG <= not KEY_estado(7 downto 0) when (SW(0) = '1') else '0';
+	LEDR(0) <= registro when (SW0 = '1') else '0';	
+	LEDR <= SW(8 downto 1) when (SW(0) = '1') else '0';
+	LEDR(9) <= SW(9) when (SW0 = '1' and SW9 = '1') else '0';
 
 end rtl;
