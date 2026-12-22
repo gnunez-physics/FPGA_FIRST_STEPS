@@ -1,3 +1,5 @@
+-- Con este código ya debería es
+
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -22,7 +24,9 @@ architecture rtl of version11 is
 	signal registro : std_logic := '1';  -- se asigna una variable llamada registro, esta sirve para "guardar" el estado actual, en ese momento, para algo que se 
 					     -- use en el cuerpo del código
 
-	signal cantidad_golpes : natural;
+	signal cantidad_golpes_alto : integer;
+
+	signal cantidad_golpes_bajo : integer;
 
 	signal KEY_estado : std_logic_vector(8 downto 0) := (others => '1'); -- Para transformar los KEY_estado en vector para ahorrar líneas, others '1' asigna 1 a cada vector
 									     -- Ojo, el vector completo, no cada vector, a cada vector se le asigna el bit 1
@@ -51,9 +55,9 @@ architecture rtl of version11 is
 	signal numero : integer;
 begin
 
-	cantidad_golpes <= (50000000 * numero) / frecuencia;
+	cantidad_golpes_alto <= (50000000 * porcentaje) / 100 * frecuencia;
 	
-	numero <= porcentaje / 100;
+	cantidad_golpes_bajo <= (50000000 * (100 - porcentaje)) / 100 * frecuencia;
 
 	unidad_frecuencia <= frecuencia mod 10;
 
@@ -71,16 +75,41 @@ begin
 	begin
 		if rising_edge(CLK) then
 			if SW(0) = '1' then 
-				if barrido = cantidad_golpes - 1 then
-					registro <= not registro;
-					barrido  <= 0;
-				else
-					barrido <= barrido + 1;
+				--if barrido = cantidad_golpes - 1 then   -- Si ya se contaron los 25 millones de golpes (para 1 HZ por ejemplo)
+					--registro <= not registro;  -- Si es bajo voltaje lo manda a alto voltaje, si es alto voltaje lo manda a bajo voltaje
+					--barrido  <= 0;             -- Se reinicia el conteo para volver a contar 25 millones de golpes
+				--else
+					--barrido <= barrido + 1;    -- Se le suma 1 a la cantidad de golpes contados si esque no se han contado los 25 millones
+				--end if;
+			--else
+				--barrido  <= 0;                     -- Si el led está apagado, no existe conteo para los golpes
+				--registro <= '1';                   -- Se manda alto voltaje para que el parpadeo empiece en 1
+			--end if; 
+
+			-- versión para separar el contador del barrido para que me cuente a parte los numeros para el voltaje bajo y el voltaje alto
+
+			if SW(0) = '1' then
+				if registro = '0' then
+					if barrido = cantidad_golpes_bajo - 1 then
+						registro <= not registro;
+						barrido <= 0;
+					else
+						barrido <= barrido + 1;
+					end if;
+				elsif registro = '1' then
+					if barrido = cantidad_golpes_alto - 1 then 
+						registro <= not registro;
+						barrido <= 0;
+					else 
+						barrido <= barrido + 1;
+					end if;
 				end if;
+
 			else
-				barrido  <= 0;
-				registro <= '1'; 
-			end if; 
+				registro <= '0';
+				barrido <= 0;
+			end if;
+
 
 		if SW(1) = '1' and SW(9) = '0' then
 			KEY_estado(0) <= KEY(0);
