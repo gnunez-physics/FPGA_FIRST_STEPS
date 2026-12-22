@@ -55,9 +55,9 @@ architecture rtl of version11 is
 	signal numero : integer;
 begin
 
-	cantidad_golpes_alto <= (50000000 * porcentaje) / 100 * frecuencia;
+	cantidad_golpes_alto <= (50000000 * porcentaje) / (100 * frecuencia);
 	
-	cantidad_golpes_bajo <= (50000000 * (100 - porcentaje)) / 100 * frecuencia;
+	cantidad_golpes_bajo <= (50000000 * (100 - porcentaje)) / (100 * frecuencia);
 
 	unidad_frecuencia <= frecuencia mod 10;
 
@@ -71,7 +71,7 @@ begin
 	
 	decena_porcentaje <= (porcentaje / 10) mod 10;
 
-	P_1_HZ : process (CLK, frecuencia, porcentaje) is
+	P_1_HZ : process (CLK) is
 	begin
 		if rising_edge(CLK) then
 			if SW(0) = '1' then 
@@ -203,7 +203,7 @@ begin
 					frecuencia <= frecuencia - 1000;
 				elsif frecuencia < 1000 then  
 					frecuencia <= frecuencia;
-				elsif frecuencia = 100 then	
+				elsif frecuencia = 1000 then	
 					frecuencia <= 9999;
 				end if;
 			end if;
